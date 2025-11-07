@@ -12,7 +12,7 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, '.'))); // 静态文件服务
 
 // 配置DeepSeek API（这里使用模拟数据，实际使用时需要设置真实的API Key）
-const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY || 'sk-6592acef134a431d88de832c45825ebc';
+const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY || '';
 const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions';
 
 // 调用DeepSeek API的函数
