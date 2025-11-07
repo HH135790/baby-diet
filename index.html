@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Baby 饮食推荐</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            background-attachment: fixed;
+        }
+        
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            margin-top: 20px;
+        }
+        
+        header h1 {
+            font-size: 2.4rem;
+            color: #0ea5e9;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            color: #64748b;
+        }
+        
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #334155;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #0ea5e9;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+            font-family: inherit;
+        }
+        
+        .btn-submit {
+            background: #0ea5e9;
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            width: 100%;
+        }
+        
+        .btn-submit:hover {
+            background: #0284c7;
+        }
+        
+        .btn-submit:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+        
+        .result-container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .result-header h2 {
+            color: #10b981;
+            font-size: 1.8rem;
+            margin: 0;
+        }
+        
+        .btn-back {
+            background: #64748b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background-color 0.3s ease;
+        }
+        
+        .btn-back:hover {
+            background: #475569;
+        }
+        
+        /* AI推荐结果增强样式 */
+        .recommendation-block {
+            margin-bottom: 35px;
+            padding: 25px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border-left: 5px solid #0ea5e9;
+        }
+        
+        .recommendation-block h3 {
+            color: #0ea5e9;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .recommendation-block h4 {
+            color: #10b981;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .block-icon {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .food-image-large {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .food-subsection {
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .food-item {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .food-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .food-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            background: #f0f9ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        
+        .food-details h5 {
+            color: #0f172a;
+            margin: 0 0 8px 0;
+            font-size: 1.1rem;
+        }
+        
+        .food-details p {
+            color: #475569;
+            margin: 0;
+            line-height: 1.6;
+        }
+        
+        .nutrition-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            font-size: 0.9rem;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .nutrition-table th,
+        .nutrition-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .nutrition-table th {
+            background: #0ea5e9;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .nutrition-table tr:nth-child(even) {
+            background: #f8fafc;
+        }
+        
+        .nutrition-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .timetable-container {
+            background: #f0fdf4;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 25px 0;
+            border-left: 5px solid #10b981;
+        }
+        
+        .timetable-container h4 {
+            color: #059669;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        
+        .timetable {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .timetable-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .time-slot {
+            background: #10b981;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            min-width: 100px;
+            text-align: center;
+        }
+        
+        .meal-content {
+            flex: 1;
+        }
+        
+        .meal-content h5 {
+            margin: 0 0 5px 0;
+            color: #0f172a;
+        }
+        
+        .meal-content p {
+            margin: 0;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        
+        .note-box {
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        
+        .note-box h4 {
+            color: #92400e;
+            margin-top: 0;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .note-box p {
+            color: #78350f;
+            margin: 0;
+            line-height: 1.7;
+        }
+        
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .gallery-item {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .gallery-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .gallery-image {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+        
+        .gallery-caption {
+            padding: 10px;
+            background: white;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #334155;
+        }
+        
+        ul, ol {
+            margin-left: 25px;
+            margin-bottom: 20px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            line-height: 1.7;
+            color: #334155;
+        }
+        
+        strong {
+            color: #0f172a;
+            font-weight: 600;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 50px;
+            display: none;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+        
+        .loading-spinner {
+            border: 5px solid #f3f4f6;
+            border-top: 5px solid #0ea5e9;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading p {
+            color: #64748b;
+            font-size: 1rem;
+            margin: 0;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            header {
+                margin-top: 10px;
+                padding: 20px;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .form-container,
+            .result-container {
+                padding: 20px;
+            }
+            
+            .result-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .food-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .food-icon {
+                align-self: center;
+                margin-bottom: 15px;
+            }
+            
+            .timetable-item {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            
+            .time-slot {
+                min-width: auto;
+            }
+            
+            .image-gallery {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-banner"></div>
+            <div class="header-content">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230ea5e9'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8 0-1.85.63-3.55 1.69-4.9L16.9 18.31C15.55 19.37 13.85 20 12 20zm6.31-3.1L7.1 5.69C8.45 4.63 10.15 4 12 4c4.41 0 8 3.59 8 8 0 1.85-.63 3.55-1.69 4.9z'/%3E%3C/svg%3E" alt="AI Baby Logo" class="header-image">
+                <h1>🍼 AI Baby 饮食推荐</h1>
+                <p>智能分析宝宝信息，提供个性化的饮食建议</p>
+            </div>
+        </header>
+        
+        <div id="formSection">
+            <div class="form-container">
+                <form id="babyForm">
+                    <div class="form-group">
+                        <label for="babyAge">宝宝年龄（月）</label>
+                        <input type="number" id="babyAge" min="0" max="36" required placeholder="请输入宝宝的月龄">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="babyWeight">宝宝体重（公斤）</label>
+                        <input type="number" id="babyWeight" step="0.1" min="0" required placeholder="请输入宝宝体重">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="babyGender">性别</label>
+                        <select id="babyGender" required>
+                            <option value="">请选择性别</option>
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="babyHealth">健康状况</label>
+                        <select id="babyHealth" required>
+                            <option value="">请选择健康状况</option>
+                            <option value="健康">健康</option>
+                            <option value="过敏体质">过敏体质</option>
+                            <option value="营养不良">营养不良</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="allergies">过敏食物</label>
+                        <input type="text" id="allergies" placeholder="如有过敏食物，请列出，如：牛奶、鸡蛋、花生等">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="notes">注意事项</label>
+                        <textarea id="notes" placeholder="请输入其他需要注意的事项，如饮食习惯、特殊需求等"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit" id="submitBtn">获取饮食推荐</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="loading" id="loadingSection">
+            <div class="loading-spinner"></div>
+            <p>正在为您生成个性化饮食推荐...</p>
+        </div>
+        
+        <div class="result-container" id="resultSection">
+            <div class="result-header">
+                <h2>个性化饮食推荐</h2>
+                <button class="btn-back" id="backBtn">返回重新填写</button>
+            </div>
+            <div class="result-content" id="resultContent">
+                <!-- 推荐结果将在这里显示 -->
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('babyForm');
+            const formSection = document.getElementById('formSection');
+            const loadingSection = document.getElementById('loadingSection');
+            const resultSection = document.getElementById('resultSection');
+            const resultContent = document.getElementById('resultContent');
+            const submitBtn = document.getElementById('submitBtn');
+            const backBtn = document.getElementById('backBtn');
+            
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // 显示加载状态
+                formSection.style.display = 'none';
+                loadingSection.style.display = 'block';
+                resultSection.style.display = 'none';
+                
+                // 收集表单数据
+                const babyData = {
+                    age: document.getElementById('babyAge').value,
+                    weight: document.getElementById('babyWeight').value,
+                    gender: document.getElementById('babyGender').value,
+                    health: document.getElementById('babyHealth').value,
+                    allergies: document.getElementById('allergies').value,
+                    notes: document.getElementById('notes').value
+                };
+                
+                // 发送数据到后端API
+                fetch('/api/recommend', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(babyData)
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('网络响应异常');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // 隐藏加载状态，显示结果
+                    loadingSection.style.display = 'none';
+                    resultSection.style.display = 'block';
+                    
+                    // 格式化并显示结果
+                    resultContent.innerHTML = formatResult(data.recommendation);
+                })
+                .catch(error => {
+                    console.error('请求出错:', error);
+                    loadingSection.style.display = 'none';
+                    resultSection.style.display = 'block';
+                    resultContent.innerHTML = `
+                        <div style="color: #ef4444; text-align: center; padding: 40px; background: #fee2e2; border-radius: 10px;">
+                            <h3 style="margin-top: 0; color: #dc2626;">抱歉，生成推荐时出错</h3>
+                            <p style="margin-bottom: 20px;">请稍后再试或检查网络连接</p>
+                            <button class="btn-back" onclick="location.reload()" style="background: #dc2626;">刷新页面</button>
+                        </div>
+                    `;
+                });
+            });
+            
+            // 返回按钮事件
+            backBtn.addEventListener('click', function() {
+                resultSection.style.display = 'none';
+                formSection.style.display = 'block';
+                form.reset();
+            });
+            
+            // 格式化结果显示
+            function formatResult(recommendation) {
+                // 尝试解析Markdown格式的推荐内容
+                let formattedHTML = '';
+                
+                // 添加饮食原则区块
+                if (recommendation.includes('饮食原则')) {
+                    formattedHTML += `
+                    <div class="recommendation-block">
+                        <h3><span class="block-icon">🥣</span>饮食原则</h3>
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 400' fill='none'%3E%3Crect width='800' height='400' fill='%23f0f9ff'/%3E%3Cpath d='M200 250C200 208.579 233.579 175 275 175H525C566.421 175 600 208.579 600 250V275C600 316.421 566.421 350 525 350H275C233.579 350 200 316.421 200 275V250Z' fill='%230ea5e9' opacity='0.2'/%3E%3Ccircle cx='300' cy='250' r='30' fill='%2310b981'/%3E%3Ccircle cx='400' cy='250' r='30' fill='%23f59e0b'/%3E%3Ccircle cx='500' cy='250' r='30' fill='%238b5cf6'/%3E%3C/svg%3E" alt="均衡饮食示意图" class="food-image-large">
+                    `;
+                }
+                
+                // 处理一级标题
+                formattedHTML += recommendation.replace(/^# (.*$)/gm, function(match, title) {
+                    return `</div><div class="recommendation-block"><h3><span class="block-icon">🍎</span>${title}</h3>`;
+                });
+                
+                // 处理二级标题（食物类别）
+                formattedHTML = formattedHTML.replace(/^## (.*$)/gm, function(match, title) {
+                    let icon = '🥕';
+                    let bgColor = '#10b981';
+                    
+                    if (title.includes('主食')) {
+                        icon = '🍚';
+                        bgColor = '#f59e0b';
+                    } else if (title.includes('蔬菜') || title.includes('水果')) {
+                        icon = '🥦';
+                        bgColor = '#10b981';
+                    } else if (title.includes('蛋白质')) {
+                        icon = '🥚';
+                        bgColor = '#ef4444';
+                    } else if (title.includes('喂养')) {
+                        icon = '👨‍🍳';
+                        bgColor = '#0ea5e9';
+                    } else if (title.includes('注意')) {
+                        icon = '⚠️';
+                        bgColor = '#f59e0b';
+                    }
+                    
+                    return `</div><div class="food-subsection"><h4>${icon} ${title}</h4>`;
+                });
+                
+                // 处理三级标题
+                formattedHTML = formattedHTML.replace(/^### (.*$)/gm, '<h5>$1</h5>');
+                
+                // 处理列表和其他格式
+                formattedHTML = formattedHTML
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                    .replace(/^- (.*$)/gm, function(match, item) {
+                        // 为食物项目添加特殊格式
+                        if (item.includes('：') || item.includes(':')) {
+                            const [food, desc] = item.split(/[：:]/).map(s => s.trim());
+                            return `
+                            <div class="food-item">
+                                <div class="food-icon">🍽️</div>
+                                <div class="food-details">
+                                    <h5>${food}</h5>
+                                    <p>${desc || ''}</p>
+                                </div>
+                            </div>
+                            `;
+                        }
+                        return `<ul><li>${item}</li></ul>`;
+                    })
+                    .replace(/^\d+\. (.*$)/gm, '<ol><li>$1</li></ol>')
+                    .replace(/<\/ul>\s*<ul>/g, '')
+                    .replace(/<\/ol>\s*<ol>/g, '');
+                
+                // 添加饮食时间表
+                if (recommendation.includes('餐次')) {
+                    formattedHTML += `
+                    <div class="timetable-container">
+                        <h4>⏰ 每日饮食时间安排</h4>
+                        <div class="timetable">
+                            <div class="timetable-item">
+                                <div class="time-slot">早餐</div>
+                                <div class="meal-content">
+                                    <h5>上午 8:00</h5>
+                                    <p>营养粥/米粉 + 水果泥</p>
+                                </div>
+                            </div>
+                            <div class="timetable-item">
+                                <div class="time-slot">午餐</div>
+                                <div class="meal-content">
+                                    <h5>中午 12:00</h5>
+                                    <p>软面条/米饭 + 蔬菜泥 + 蛋黄</p>
+                                </div>
+                            </div>
+                            <div class="timetable-item">
+                                <div class="time-slot">下午</div>
+                                <div class="meal-content">
+                                    <h5>下午 15:00</h5>
+                                    <p>水果/小点心</p>
+                                </div>
+                            </div>
+                            <div class="timetable-item">
+                                <div class="time-slot">晚餐</div>
+                                <div class="meal-content">
+                                    <h5>晚上 18:00</h5>
+                                    <p>粥/米饭 + 肉泥 + 蔬菜</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    `;
+                }
+                
+                // 添加营养成分表
+                if (recommendation.includes('营养')) {
+                    formattedHTML += `
+                    <div class="recommendation-block">
+                        <h3><span class="block-icon">📊</span>推荐营养摄入</h3>
+                        <table class="nutrition-table">
+                            <thead>
+                                <tr>
+                                    <th>营养素</th>
+                                    <th>每日建议摄入量</th>
+                                    <th>主要食物来源</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>蛋白质</td>
+                                    <td>10-15克</td>
+                                    <td>鸡蛋、鱼肉、鸡肉</td>
+                                </tr>
+                                <tr>
+                                    <td>钙</td>
+                                    <td>250-500毫克</td>
+                                    <td>牛奶、酸奶、绿叶蔬菜</td>
+                                </tr>
+                                <tr>
+                                    <td>铁</td>
+                                    <td>7-10毫克</td>
+                                    <td>瘦肉、动物肝脏、强化谷物</td>
+                                </tr>
+                                <tr>
+                                    <td>维生素C</td>
+                                    <td>30-45毫克</td>
+                                    <td>橙子、草莓、西兰花</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    `;
+                }
+                
+                // 添加食物图片库
+                if (recommendation.includes('食物')) {
+                    formattedHTML += `
+                    <div class="recommendation-block">
+                        <h3><span class="block-icon">📷</span>推荐食物图示</h3>
+                        <div class="image-gallery">
+                            <div class="gallery-item">
+                                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none'%3E%3Crect width='200' height='200' fill='%23fef3c7'/%3E%3Ccircle cx='100' cy='100' r='60' fill='%23f59e0b'/%3E%3C/svg%3E" alt="胡萝卜" class="gallery-image">
+                                <div class="gallery-caption">胡萝卜</div>
+                            </div>
+                            <div class="gallery-item">
+                                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none'%3E%3Crect width='200' height='200' fill='%23dcfce7'/%3E%3Cpath d='M100 60C120 60 135 75 135 95C135 115 120 130 100 130C80 130 65 115 65 95C65 75 80 60 100 60Z' fill='%2316a34a'/%3E%3C/svg%3E" alt="西兰花" class="gallery-image">
+                                <div class="gallery-caption">西兰花</div>
+                            </div>
+                            <div class="gallery-item">
+                                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none'%3E%3Crect width='200' height='200' fill='%23fef2f2'/%3E%3Ccircle cx='100' cy='100' r='60' fill='%23fca5a5'/%3E%3C/svg%3E" alt="苹果" class="gallery-image">
+                                <div class="gallery-caption">苹果</div>
+                            </div>
+                            <div class="gallery-item">
+                                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none'%3E%3Crect width='200' height='200' fill='%23f0f9ff'/%3E%3Ccircle cx='100' cy='100' r='60' fill='%2338bdf8'/%3E%3C/svg%3E" alt="香蕉" class="gallery-image">
+                                <div class="gallery-caption">香蕉</div>
+                            </div>
+                        </div>
+                    </div>
+                    `;
+                }
+                
+                // 添加注意事项提醒
+                if (recommendation.includes('注意事项')) {
+                    formattedHTML += `
+                    <div class="note-box">
+                        <h4>⚠️ 特别提醒</h4>
+                        <p>请密切观察宝宝对新食物的反应，尤其是初次添加的食物。如果发现过敏症状，如皮疹、呕吐、腹泻等，请立即停止食用并咨询医生。</p>
+                    </div>
+                    `;
+                }
+                
+                // 确保关闭所有div标签
+                formattedHTML += '</div>';
+                
+                // 添加内容包装器
+                formattedHTML = `
+                    <div class="content-wrapper">
+                        ${formattedHTML}
+                    </div>
+                `;
+                
+                return formattedHTML;
+            }
+        });
+    </script>
+</body>
+</html>
